@@ -1,0 +1,77 @@
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const dir = mkdtempSync(path.join(tmpdir(), 'melodybuddy-e2e-'));
+const port = 45681;
+const origin = `http://127.0.0.1:${port}`;
+const executablePath = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const server = spawn(process.execPath, ['server/index.js'], { env: { ...process.env, PORT: String(port), DATA_DIR: dir }, stdio: 'ignore' });
+let browser;
+try {
+  for (let i=0;i<50;i++) { try { if ((await fetch(`${origin}/api/health`)).ok) break; } catch {} await new Promise(r=>setTimeout(r,100)); }
+  browser = await chromium.launch({ headless: true, executablePath });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin);
+  await page.getByRole('heading', { name: /Some feelings/ }).waitFor();
+  mkdirSync('artifacts', { recursive: true });
+  await page.screenshot({ path: 'artifacts/home.png', fullPage: true });
+  await page.getByRole('button', { name: /Open sample gift/ }).click();
+  await page.getByRole('button', { name: /Open your gift/ }).last().click();
+  await page.getByRole('button', { name: /Play your song/ }).click();
+  await page.getByRole('button', { name: /Reveal my gift without playing/ }).click();
+  await page.getByText(/Happy birthday, Alex!/).waitFor();
+  await page.getByRole('button', { name: /Play the song again/ }).click();
+  await page.getByRole('button', { name: /Start song/ }).click();
+  await page.getByText(/Happy birthday, Alex!/).waitFor({ timeout: 30000 });
+  await page.goto(`${origin}/studio`);
+  await page.getByRole('button', { name: 'C step 2', exact: true }).click();
+  await page.getByRole('button', { name: /Save melody/ }).click();
+  await page.getByRole('button', { name: /Turn into a gift/ }).click();
+  await page.getByPlaceholder('Their name').fill('Jamie');
+  await page.getByPlaceholder('Your name').fill('Taylor');
+  await page.getByPlaceholder('A little song for you').fill('A song for Jamie');
+  await page.getByPlaceholder("The words they'll see when they open your gift…").fill('This is for you.');
+  await page.getByRole('button', { name: /Continue/ }).click();
+  await page.getByRole('button', { name: /Enchanted Forest/ }).click();
+  await page.getByRole('button', { name: /Continue/ }).click();
+  await page.getByRole('button', { name: /Continue/ }).click();
+  await page.getByPlaceholder('Tell them what makes them special…').fill('You make every day brighter.');
+  await page.getByRole('button', { name: /Continue/ }).click();
+  await page.getByRole('button', { name: /Publish my gift/ }).click();
+  await page.getByText('Your gift is out in the world!').waitFor();
+  const link = await page.getByRole('textbox', { name: 'Gift link' }).inputValue();
+  const publishedGift = await (await fetch(`${origin}${new URL(link).pathname.replace('/gift/', '/api/gifts/')}`)).json();
+  if (!publishedGift.notes.some(note => note.step === 1 && note.lane === 0)) throw new Error('Studio note was not converted into the gift challenge');
+  await page.getByRole('button', { name: 'My Gifts' }).click();
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.waitForFunction(() => document.querySelector('input[placeholder="A little song for you"]')?.value === 'A song for Jamie');
+  await page.getByPlaceholder('A little song for you').fill('Jamies updated song');
+  for (let i=0;i<4;i++) await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByText('Your gift is out in the world!').waitFor();
+  const updatedGift = await (await fetch(`${origin}${new URL(link).pathname.replace('/gift/', '/api/gifts/')}`)).json();
+  if (updatedGift.title !== 'Jamies updated song') throw new Error('Gift edit did not persist');
+  const recipient = await browser.newPage();
+  await recipient.goto(link);
+  await recipient.getByRole('heading', { name: 'Jamie' }).waitFor();
+  await recipient.getByRole('button', { name: /Open your gift/ }).last().click();
+  await recipient.getByRole('button', { name: /Skip the game and reveal my gift/ }).click();
+  await recipient.getByText('You make every day brighter.').waitFor();
+  await recipient.reload();
+  await recipient.getByRole('heading', { name: 'Jamie' }).waitFor();
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await mobile.goto(origin);
+  const overflowing = await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  if (overflowing) throw new Error('Mobile homepage scrolls horizontally');
+  if (errors.length) throw new Error(errors.join('\n'));
+  console.log('E2E passed: homepage, sample play, studio composition, publish, separate recipient session, refresh, mobile width.');
+} finally {
+  await browser?.close();
+  if (server.exitCode === null) { const exited = new Promise(r=>server.once('exit',r)); server.kill(); await exited; }
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+}

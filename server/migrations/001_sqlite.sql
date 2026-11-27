@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS gifts (
+  id TEXT PRIMARY KEY,
+  owner_hash TEXT NOT NULL,
+  payload TEXT NOT NULL,
+  revoked INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS gift_plays (
+  gift_id TEXT NOT NULL REFERENCES gifts(id),
+  visitor_id TEXT NOT NULL,
+  completed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (gift_id, visitor_id)
+);

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="MelodyBuddy cover image">
+  <defs><radialGradient id="bg"><stop stop-color="#3b2468"/><stop offset="1" stop-color="#0b0920"/></radialGradient><linearGradient id="word" x2="1" y2="1"><stop stop-color="#f0b8e4"/><stop offset=".55" stop-color="#bd9dff"/><stop offset="1" stop-color="#7adcec"/></linearGradient><radialGradient id="body"><stop stop-color="#f7e1ff"/><stop offset=".7" stop-color="#bb94f1"/><stop offset="1" stop-color="#785bcb"/></radialGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="900" cy="300" r="240" fill="none" stroke="#ae8af8" stroke-opacity=".25"/>
+  <ellipse cx="900" cy="310" rx="300" ry="170" fill="none" stroke="#ae8af8" stroke-opacity=".25" transform="rotate(23 900 310)"/>
+  <text x="82" y="97" font-family="Arial,sans-serif" font-size="38" font-weight="800" fill="#fff">♫ melody<tspan fill="#c8a9ff">buddy</tspan></text>
+  <text x="82" y="255" font-family="Arial,sans-serif" font-size="75" font-weight="800" fill="#fff">Some feelings</text>
+  <text x="82" y="340" font-family="Arial,sans-serif" font-size="75" font-weight="800" fill="#fff">deserve their own</text>
+  <text x="82" y="425" font-family="Arial,sans-serif" font-size="75" font-weight="800" fill="url(#word)">soundtrack.</text>
+  <text x="85" y="505" font-family="Arial,sans-serif" font-size="26" fill="#c8bfdc">Make a melody. Gift an experience.</text>
+  <ellipse cx="905" cy="530" rx="108" ry="18" fill="#050413" opacity=".45"/>
+  <ellipse cx="900" cy="315" rx="115" ry="130" fill="url(#body)"/>
+  <ellipse cx="858" cy="312" rx="10" ry="17" fill="#38285b"/><ellipse cx="942" cy="312" rx="10" ry="17" fill="#38285b"/>
+  <path d="M880 366q20 21 40 0" fill="none" stroke="#67467e" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="901" cy="160" rx="55" ry="15" fill="none" stroke="#ffe8ad" stroke-width="10"/>
+  <text x="660" y="180" font-family="Arial,sans-serif" font-size="65" fill="#dea7fb">♪</text><text x="1040" y="220" font-family="Arial,sans-serif" font-size="55" fill="#8be9f2">♫</text><text x="1080" y="480" font-family="Arial,sans-serif" font-size="60" fill="#ffbadf">✦</text>
+</svg>

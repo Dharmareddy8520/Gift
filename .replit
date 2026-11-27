@@ -1,0 +1,6 @@
+run = "npm run build && npm run start"
+entrypoint = "server/index.js"
+
+[deployment]
+run = ["sh", "-c", "npm run build && npm run start"]
+deploymentTarget = "autoscale"
